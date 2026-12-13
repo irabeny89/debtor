@@ -1,3 +1,4 @@
+import { useDatabase } from "@/context/database-context";
 import { LoanT } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -9,11 +10,18 @@ type Props = {
 }
 
 export default function ActionButtons({ loan }: Props) {
-  const isSettled = loan.status === "settled";
+	const isSettled = loan.status === "settled";
+	const { refetch, updateLoan } = useDatabase()
+	const settle = () => {
+		loan.settledAt = new Date()
+		loan.status = "settled"
+		updateLoan(loan.id, loan)
+		refetch("loan")
+	}
   return (
     <View style={styles.actionContainer}>
       {!isSettled && (
-        <TouchableOpacity style={styles.primaryAction}>
+        <TouchableOpacity onPress={settle} style={styles.primaryAction}>
           <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />
           <Text style={styles.primaryActionText}>Mark as Settled</Text>
         </TouchableOpacity>
