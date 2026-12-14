@@ -40,7 +40,7 @@ export default function LoanHistory({ debtorId, debtor, debtorLoans }: Props) {
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Loan History</Text>
-        <TouchableOpacity onPress={() => router.push("/add")}>
+        <TouchableOpacity onPress={() => router.push("/(tabs)/(loan)/add")}>
           <Text style={styles.seeAllText}>+ Add Loan</Text>
         </TouchableOpacity>
       </View>
