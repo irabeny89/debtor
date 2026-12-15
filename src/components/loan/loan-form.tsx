@@ -1,10 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo, useState, useEffect } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, KeyboardAvoidingView, Platform, Switch } from "react-native";
-import useDebtorList from "@/hooks/use-debtor-list";
 import useSettingData from "@/hooks/use-setting-data";
 import { formatDateTime, getCurrencySymbol } from "@/utils";
-import { DebtorT } from "@/types";
+import DebtorSelector from "../debtor-selector";
 
 export type LoanFormData = {
 	selectedDebtor: number;
@@ -22,26 +21,7 @@ type LoanFormProps = {
 	updatedAt?: Date;
 };
 
-const renderDebtor = (selectedDebtor: number, setSelectedDebtor: (id: number) => void) => (debtor: DebtorT) => {
-	const isActive = selectedDebtor === debtor.id;
-	return (
-		<TouchableOpacity
-			key={debtor.id}
-			style={[styles.debtorBubble, isActive && styles.debtorBubbleActive]}
-			onPress={() => setSelectedDebtor(debtor.id)}
-		>
-			<View style={[styles.debtorAvatar, isActive && styles.debtorAvatarActive]}>
-				<Text style={[styles.debtorAvatarText, isActive && styles.debtorAvatarTextActive]}>
-					{(debtor.firstName?.[0] || "") + (debtor.lastName?.[0] || "")}
-				</Text>
-			</View>
-			<Text style={[styles.debtorName, isActive && styles.debtorNameActive]}>{debtor.firstName}</Text>
-		</TouchableOpacity>
-	);
-};
-
 export default function LoanForm({ initialValues, onSubmit, submitButtonText, updatedAt }: LoanFormProps) {
-	const debtors = useDebtorList();
 	const { currencyCode } = useSettingData();
 	const currencySymbol = getCurrencySymbol(currencyCode);
 
@@ -51,6 +31,15 @@ export default function LoanForm({ initialValues, onSubmit, submitButtonText, up
 	const [duration, setDuration] = useState(initialValues?.duration || "");
 	const [lateFee, setLateFee] = useState(initialValues?.lateFee || "");
 	const [notify, setNotify] = useState<boolean>(initialValues?.notify ?? true);
+
+	const hasValidInputs = useMemo(() => {
+		return selectedDebtor && amount && duration;
+	}, [selectedDebtor, amount, duration]);
+
+	const handleSave = () => {
+		if (!hasValidInputs) return;
+		onSubmit({ selectedDebtor, amount, interest, duration, lateFee, notify });
+	};
 
 	useEffect(() => {
 		if (initialValues) {
@@ -63,15 +52,6 @@ export default function LoanForm({ initialValues, onSubmit, submitButtonText, up
 		}
 	}, [initialValues]);
 
-	const hasValidInputs = useMemo(() => {
-		return selectedDebtor && amount && duration;
-	}, [selectedDebtor, amount, duration]);
-
-	const handleSave = () => {
-		if (!hasValidInputs) return;
-		onSubmit({ selectedDebtor, amount, interest, duration, lateFee, notify });
-	};
-
 	return (
 		<KeyboardAvoidingView
 			style={styles.container}
@@ -79,13 +59,7 @@ export default function LoanForm({ initialValues, onSubmit, submitButtonText, up
 			keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
 		>
 			<ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.contentContainer}>
-				{/* Debtor Selection */}
-				<View style={styles.section}>
-					<Text style={styles.sectionTitle}>Select Debtor</Text>
-					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.debtorList}>
-						{debtors.map(renderDebtor(selectedDebtor, setSelectedDebtor))}
-					</ScrollView>
-				</View>
+				<DebtorSelector selectedDebtor={selectedDebtor} setSelectedDebtor={setSelectedDebtor} />
 
 				{/* Amount Input */}
 				<View style={styles.amountSection}>
@@ -195,64 +169,6 @@ const styles = StyleSheet.create({
 	},
 	contentContainer: {
 		paddingVertical: 24,
-	},
-	section: {
-		marginBottom: 24,
-	},
-	sectionTitle: {
-		fontSize: 16,
-		fontWeight: "700",
-		color: "#111827",
-		marginBottom: 16,
-		paddingHorizontal: 24,
-	},
-	debtorList: {
-		paddingHorizontal: 24,
-		gap: 16,
-	},
-	debtorBubble: {
-		alignItems: "center",
-		width: 72,
-		gap: 8,
-	},
-	debtorBubbleActive: {
-		opacity: 1,
-	},
-	debtorAvatar: {
-		width: 64,
-		height: 64,
-		borderRadius: 32,
-		backgroundColor: "#FFFFFF",
-		justifyContent: "center",
-		alignItems: "center",
-		borderWidth: 2,
-		borderColor: "transparent",
-		elevation: 2,
-		shadowColor: "#000",
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.05,
-		shadowRadius: 8,
-	},
-	debtorAvatarActive: {
-		borderColor: "#4F46E5",
-		backgroundColor: "#EEF2FF",
-	},
-	debtorAvatarText: {
-		fontSize: 20,
-		fontWeight: "700",
-		color: "#6B7280",
-	},
-	debtorAvatarTextActive: {
-		color: "#4F46E5",
-	},
-	debtorName: {
-		fontSize: 13,
-		fontWeight: "600",
-		color: "#6B7280",
-		textAlign: "center",
-	},
-	debtorNameActive: {
-		color: "#4F46E5",
 	},
 	amountSection: {
 		backgroundColor: "#4F46E5",

@@ -62,7 +62,7 @@ export function getCurrencySymbol(currencyCode: string) {
  */
 export function debounce<F extends (...args: unknown[]) => void>(
 	func: F,
-	delay: number,
+	delay: number = 100,
 ) {
 	let timeoutId: NodeJS.Timeout | number | null = null;
 
