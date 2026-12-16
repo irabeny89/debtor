@@ -1,28 +1,28 @@
 {
   "expo": {
-    "name": "debtor",
+    "name": "Debtor",
     "slug": "debtor-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/debtor-icon.png",
+    "icon": "./assets/images/icon.png",
     "scheme": "debtormobile",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/images/debtor-icon.png",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.anonymous.debtormobile"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/debtor-fg-icon.png",
-        "monochromeImage": "./assets/images/debtor-mono-icon.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/images/fg-icon.png",
+        "monochromeImage": "./assets/images/mono-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.debtormobile"
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/debtor-icon.png"
+      "favicon": "./assets/images/icon.png"
     },
     "plugins": [
       "expo-router",
@@ -31,8 +31,8 @@
         {
           "backgroundColor": "#002B36",
           "android": {
-            "image": "./assets/images/debtor-splash-icon.png",
-            "imageWidth": 76
+            "image": "./assets/images/splash-icon.png",
+            "imageWidth": 150
           }
         }
       ],
