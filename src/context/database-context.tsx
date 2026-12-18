@@ -3,7 +3,9 @@ import { DebtorT, LoanT } from "@/types";
 import {
 	initDb,
 	fetchDebtors,
+	fetchDebtor,
 	fetchLoans,
+	fetchLoan,
 	insertDebtor,
 	updateDebtorInDb,
 	deleteDebtorFromDb,
@@ -21,6 +23,8 @@ type RefetchDataT = "debtor" | "loan"
 type DatabaseContextT = {
 	debtors: DebtorT[];
 	loans: LoanT[];
+	findDebtor: (id: number) => DebtorT;
+	findLoan: (id: number) => LoanT;
 	addDebtor: (debtor: Omit<DebtorT, "id" | "createdAt" | "updatedAt">) => DebtorT;
 	updateDebtor: (id: number, debtor: Partial<DebtorT>) => void;
 	deleteDebtor: (id: number) => void;
@@ -73,6 +77,11 @@ export function DatabaseProvider({ children }: { children: React.ReactNode }) {
 		return newDebtor;
 	};
 
+	const findDebtor = (id: number) => {
+		const d = fetchDebtor(id);
+		return d
+	}
+
 	const updateDebtor = (id: number, debtorData: Partial<DebtorT>) => {
 		updateDebtorInDb(id, debtorData);
 		setDebtors((prev) => prev.map((d) => (d.id === id ? { ...d, ...debtorData, updatedAt: new Date() } : d)));
@@ -89,6 +98,11 @@ export function DatabaseProvider({ children }: { children: React.ReactNode }) {
 		setLoans((prev) => [newLoan, ...prev]);
 		return newLoan;
 	};
+
+	const findLoan = (id: number) => {
+		const d = fetchLoan(id);
+		return d
+	}
 
 	const updateLoan = (id: number, loanData: Partial<LoanT>) => {
 		updateLoanInDb(id, loanData);
@@ -134,6 +148,8 @@ export function DatabaseProvider({ children }: { children: React.ReactNode }) {
 			value={{
 				debtors,
 				loans,
+				findDebtor,
+				findLoan,
 				addDebtor,
 				updateDebtor,
 				deleteDebtor,

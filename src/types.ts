@@ -64,6 +64,8 @@ export type LoanT = {
 	lateFeeCycle: number
 	status: "overdue" | "granted" | "settled"
 	notifyOnDue: boolean;
+	/** in-app notification id */
+	notifyId?: string;
 	settledAt?: Date;
 	createdAt: Date;
 	updatedAt: Date;

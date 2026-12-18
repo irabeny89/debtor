@@ -17,6 +17,7 @@ export default function ActionButtons({ loan }: Props) {
 		loan.status = "settled";
 		updateLoan(loan.id, loan);
 		refetch("loan");
+		
 	};
 	const handleSettle = () => {
 		Alert.alert("Loan Settled?", "Once loan is settled it cannot be undone. Are you sure?", [

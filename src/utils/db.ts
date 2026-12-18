@@ -44,6 +44,7 @@ export function initDb() {
       lateFeeCycle INTEGER NOT NULL,
       status TEXT NOT NULL,
       notifyOnDue INTEGER NOT NULL,
+      notifyId TEXT,
       settledAt TEXT,
       createdAt TEXT NOT NULL,
       updatedAt TEXT NOT NULL,
@@ -145,6 +146,11 @@ export function fetchDebtors(): DebtorT[] {
   return rows.map(mapDebtor);
 }
 
+export function fetchDebtor(id: number): DebtorT {
+	const r = getDbConnection().getFirstSync(`SELECT * FROM debtors WHERE id = ?;`, id);
+	return r as DebtorT
+}
+
 export function insertDebtor(debtor: Omit<DebtorT, "id" | "createdAt" | "updatedAt">): DebtorT {
   const database = getDbConnection();
   const now = new Date().toISOString();
@@ -208,6 +214,11 @@ export function fetchLoans(): LoanT[] {
   const database = getDbConnection();
   const rows = database.getAllSync("SELECT * FROM loans ORDER BY createdAt DESC;");
   return rows.map(mapLoan);
+}
+
+export function fetchLoan(id: number): LoanT {
+	const r = getDbConnection().getFirstSync(`SELECT * FROM loans WHERE id = ?;`, id);
+	return r as LoanT
 }
 
 export function insertLoan(loan: Omit<LoanT, "id" | "createdAt" | "updatedAt">): LoanT {

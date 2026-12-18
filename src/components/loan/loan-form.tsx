@@ -9,6 +9,9 @@ export type LoanFormData = {
 	selectedDebtor: number;
 	amount: string;
 	interest: string;
+	/**
+ * number of days before due
+ */
 	duration: string;
 	lateFee: string;
 	notify: boolean;

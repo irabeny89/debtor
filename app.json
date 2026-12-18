@@ -37,7 +37,13 @@
         }
       ],
       "expo-sqlite",
-      "expo-sharing"
+      "expo-sharing",
+      [
+          "expo-notifications",
+          {
+            "color": "#10B981"
+          }
+        ]
     ],
     "experiments": {
       "typedRoutes": true,
