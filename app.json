@@ -2,14 +2,15 @@
   "expo": {
     "name": "Debtor",
     "slug": "debtor-mobile",
-    "version": "1.0.0",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "debtormobile",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/icon.png",
-      "bundleIdentifier": "com.anonymous.debtormobile"
+      "bundleIdentifier": "com.anonymous.debtormobile",
+      "buildNumber": "1"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +19,8 @@
         "monochromeImage": "./assets/images/mono-icon.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.debtormobile"
+      "package": "com.anonymous.debtormobile",
+      "versionCode": 1
     },
     "web": {
       "output": "static",
@@ -39,11 +41,11 @@
       "expo-sqlite",
       "expo-sharing",
       [
-          "expo-notifications",
-          {
-            "color": "#10B981"
-          }
-        ]
+        "expo-notifications",
+        {
+          "color": "#10B981"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
