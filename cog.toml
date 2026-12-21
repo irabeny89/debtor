@@ -11,7 +11,13 @@ branch_whitelist = [
 # pre = "alpha.*"
 skip_ci = "[skip ci]"
 skip_untracked = false
-pre_bump_hooks = []
+# cog.toml
+pre_bump_hooks = [
+  "npm version {{version}} --no-git-tag-version",
+  "node -e 'const fs = require(\"fs\"); const app = JSON.parse(fs.readFileSync(\"app.json\", \"utf8\")); app.expo.version = \"{{version}}\"; app.expo.android = app.expo.android || {}; app.expo.android.versionCode = (app.expo.android.versionCode || 0) + 1; app.expo.ios = app.expo.ios || {}; app.expo.ios.buildNumber = String((parseInt(app.expo.ios.buildNumber || \"0\", 10) + 1)); fs.writeFileSync(\"app.json\", JSON.stringify(app, null, 2) + \"\\n\");'",
+  "git add package.json app.json",
+]
+
 post_bump_hooks = ["git push origin main", "git push origin {{version_tag}}"]
 pre_package_bump_hooks = []
 post_package_bump_hooks = []
@@ -45,9 +51,7 @@ build = { changelog_title = "📦 Build System" }
 
 # Changelog Generation Settings
 [changelog]
-authors = [
-  { signature = "Ernest Irabor", username = "Irabeny" }
-]
+authors = [{ signature = "Ernest Irabor", username = "Irabeny" }]
 path = "CHANGELOG.md"
 template = "remote"
 remote = "github.com"
