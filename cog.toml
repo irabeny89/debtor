@@ -32,8 +32,9 @@ cog verify --file $1
 [git_hooks.pre-commit]
 script = """#!/bin/sh
 set -e
-cog check
 bun run type:check
+cog check
+cog changelog
 """
 
 # Commit Types Mapping for Changelog Sections
