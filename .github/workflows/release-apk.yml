@@ -3,10 +3,10 @@ name: Build and Release Android APK
 on:
   push:
     tags:
-      - "v*" # Triggers whenever cog bump pushes a version tag (e.g., v1.0.0)
+      - "v*"
 
 permissions:
-  contents: write # Required to create a GitHub Release and upload the APK
+  contents: write
 
 jobs:
   build-android:
@@ -15,12 +15,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "26"
           cache: "npm"
 
       - name: Setup Java (JDK 17)
@@ -35,6 +35,35 @@ jobs:
       - name: Generate native Android project
         run: npx expo prebuild --platform android --clean
 
+      - name: Decode Keystore and Configure Signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/debtor-release-key.jks
+          cat <<EOF >> android/gradle.properties
+          DEBTOR_UPLOAD_STORE_FILE=debtor-release-key.jks
+          DEBTOR_UPLOAD_KEY_ALIAS=$KEY_ALIAS
+          DEBTOR_UPLOAD_STORE_PASSWORD=$KEYSTORE_PASSWORD
+          DEBTOR_UPLOAD_KEY_PASSWORD=$KEY_PASSWORD
+          EOF
+          node -e '
+            const fs = require("fs");
+            let gradle = fs.readFileSync("android/app/build.gradle", "utf8");
+            const releaseConfig = `
+                  release {
+                      storeFile file(DEBTOR_UPLOAD_STORE_FILE)
+                      storePassword DEBTOR_UPLOAD_STORE_PASSWORD
+                      keyAlias DEBTOR_UPLOAD_KEY_ALIAS
+                      keyPassword DEBTOR_UPLOAD_KEY_PASSWORD
+                  }`;
+            gradle = gradle.replace(/signingConfigs\s*\{/, "signingConfigs {" + releaseConfig);
+            gradle = gradle.replace(/(buildTypes\s*\{[\s\S]*?release\s*\{[\s\S]*?)signingConfig\s+signingConfigs\.debug/, "$1signingConfig signingConfigs.release");
+            fs.writeFileSync("android/app/build.gradle", gradle);
+          '
+
       - name: Build Release APK
         working-directory: android
         run: ./gradlew assembleRelease
@@ -42,4 +71,4 @@ jobs:
       - name: Upload APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: android/app/build/outputs/apk/release/app-release.apk
+          files: android/app/build/outputs/apk/release/debtor.apk
