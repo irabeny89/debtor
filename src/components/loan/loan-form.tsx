@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo, useState, useEffect } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, KeyboardAvoidingView, Platform, Switch } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, KeyboardAvoidingView, Platform } from "react-native";
 import useSettingData from "@/hooks/use-setting-data";
 import { formatDateTime, getCurrencySymbol } from "@/utils";
 import DebtorSelector from "../debtor-selector";
@@ -10,11 +10,10 @@ export type LoanFormData = {
 	amount: string;
 	interest: string;
 	/**
- * number of days before due
- */
+	 * number of days before due
+	 */
 	duration: string;
 	lateFee: string;
-	notify: boolean;
 };
 
 type LoanFormProps = {
@@ -33,7 +32,6 @@ export default function LoanForm({ initialValues, onSubmit, submitButtonText, up
 	const [interest, setInterest] = useState(initialValues?.interest || "");
 	const [duration, setDuration] = useState(initialValues?.duration || "");
 	const [lateFee, setLateFee] = useState(initialValues?.lateFee || "");
-	const [notify, setNotify] = useState<boolean>(initialValues?.notify ?? true);
 
 	const hasValidInputs = useMemo(() => {
 		return selectedDebtor && amount && duration;
@@ -41,7 +39,7 @@ export default function LoanForm({ initialValues, onSubmit, submitButtonText, up
 
 	const handleSave = () => {
 		if (!hasValidInputs) return;
-		onSubmit({ selectedDebtor, amount, interest, duration, lateFee, notify });
+		onSubmit({ selectedDebtor, amount, interest, duration, lateFee });
 	};
 
 	useEffect(() => {
@@ -51,7 +49,6 @@ export default function LoanForm({ initialValues, onSubmit, submitButtonText, up
 			if (initialValues.interest !== undefined) setInterest(initialValues.interest);
 			if (initialValues.duration !== undefined) setDuration(initialValues.duration);
 			if (initialValues.lateFee !== undefined) setLateFee(initialValues.lateFee);
-			if (initialValues.notify !== undefined) setNotify(initialValues.notify);
 		}
 	}, [initialValues]);
 
@@ -81,35 +78,34 @@ export default function LoanForm({ initialValues, onSubmit, submitButtonText, up
 				</View>
 
 				{/* Loan Details Form */}
-				<View style={styles.formGrid}>
-					<View style={styles.formGroupHalf}>
-						<Text style={styles.label}>Interest Rate (%)</Text>
-						<View style={styles.inputContainer}>
-							<Ionicons name="pie-chart-outline" size={20} color="#9CA3AF" style={styles.inputIcon} />
-							<TextInput
-								style={styles.input}
-								placeholder="e.g. 15"
-								placeholderTextColor="#9CA3AF"
-								keyboardType="decimal-pad"
-								value={interest}
-								onChangeText={setInterest}
-							/>
-						</View>
-					</View>
 
-					<View style={styles.formGroupHalf}>
-						<Text style={styles.label}>Duration (Days)</Text>
-						<View style={styles.inputContainer}>
-							<Ionicons name="calendar-outline" size={20} color="#9CA3AF" style={styles.inputIcon} />
-							<TextInput
-								style={styles.input}
-								placeholder="e.g. 30"
-								placeholderTextColor="#9CA3AF"
-								keyboardType="number-pad"
-								value={duration}
-								onChangeText={setDuration}
-							/>
-						</View>
+				<View style={styles.formGroup}>
+					<Text style={styles.label}>Interest Rate (%)</Text>
+					<View style={styles.inputContainer}>
+						<Ionicons name="pie-chart-outline" size={20} color="#9CA3AF" style={styles.inputIcon} />
+						<TextInput
+							style={styles.input}
+							placeholder="e.g. 15"
+							placeholderTextColor="#9CA3AF"
+							keyboardType="decimal-pad"
+							value={interest}
+							onChangeText={setInterest}
+						/>
+					</View>
+				</View>
+
+				<View style={styles.formGroup}>
+					<Text style={styles.label}>Duration (Days)</Text>
+					<View style={styles.inputContainer}>
+						<Ionicons name="calendar-outline" size={20} color="#9CA3AF" style={styles.inputIcon} />
+						<TextInput
+							style={styles.input}
+							placeholder="e.g. 30"
+							placeholderTextColor="#9CA3AF"
+							keyboardType="number-pad"
+							value={duration}
+							onChangeText={setDuration}
+						/>
 					</View>
 				</View>
 
@@ -125,22 +121,6 @@ export default function LoanForm({ initialValues, onSubmit, submitButtonText, up
 							value={lateFee}
 							onChangeText={setLateFee}
 						/>
-					</View>
-				</View>
-
-				{/* Settings */}
-				<View style={styles.settingsContainer}>
-					<View style={styles.settingRow}>
-						<View style={styles.settingInfo}>
-							<View style={styles.settingIconBox}>
-								<Ionicons name="notifications" size={20} color="#4F46E5" />
-							</View>
-							<View>
-								<Text style={styles.settingTitle}>Due Notifications</Text>
-								<Text style={styles.settingSubtitle}>Send alerts when due date approaches</Text>
-							</View>
-						</View>
-						<Switch value={notify} onValueChange={setNotify} trackColor={{ false: "#E5E7EB", true: "#4F46E5" }} thumbColor="#FFFFFF" />
 					</View>
 				</View>
 
@@ -209,15 +189,6 @@ const styles = StyleSheet.create({
 		color: "#FFFFFF",
 		minWidth: 100,
 	},
-	formGrid: {
-		flexDirection: "row",
-		gap: 16,
-		paddingHorizontal: 24,
-		marginBottom: 20,
-	},
-	formGroupHalf: {
-		flex: 1,
-	},
 	formGroup: {
 		marginBottom: 24,
 		paddingHorizontal: 24,
@@ -252,45 +223,6 @@ const styles = StyleSheet.create({
 		fontSize: 16,
 		color: "#111827",
 		height: "100%",
-	},
-	settingsContainer: {
-		marginHorizontal: 24,
-		backgroundColor: "#FFFFFF",
-		borderRadius: 20,
-		padding: 16,
-		elevation: 2,
-		shadowColor: "#000",
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.05,
-		shadowRadius: 8,
-	},
-	settingRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-	},
-	settingInfo: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-	},
-	settingIconBox: {
-		width: 40,
-		height: 40,
-		borderRadius: 12,
-		backgroundColor: "#EEF2FF",
-		justifyContent: "center",
-		alignItems: "center",
-	},
-	settingTitle: {
-		fontSize: 14,
-		fontWeight: "600",
-		color: "#111827",
-	},
-	settingSubtitle: {
-		fontSize: 12,
-		color: "#6B7280",
-		marginTop: 2,
 	},
 	footer: {
 		padding: 24,

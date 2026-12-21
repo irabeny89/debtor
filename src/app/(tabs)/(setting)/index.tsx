@@ -29,6 +29,7 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
+        <GeneralSetting />
         <BackupAndRestore
           debtors={debtors}
           loans={loans}
@@ -43,7 +44,6 @@ export default function SettingsScreen() {
           importLoans={importLoans}
           restoreDatabase={restoreDatabase}
         />
-        <GeneralSetting />
         <Support />
         <Footer />
       </ScrollView>

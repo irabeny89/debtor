@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,6 +8,7 @@ import LoanBreakdown from "@/components/loan/loan-breakdown";
 import LoanPreference from "@/components/loan/loan-preference";
 import ActionButtons from "@/components/loan/action-buttons";
 import { useDatabase } from "@/context/database-context";
+import { DebtorT, LoanT } from "@/types";
 
 type ParamsT = {
 	id: string;
@@ -16,8 +17,24 @@ type ParamsT = {
 export default function LoanDetailScreen() {
 	const { id } = useLocalSearchParams<ParamsT>();
 	const { findDebtor, findLoan } = useDatabase();
-	const loan = findLoan(+id);
-	const debtor = findDebtor(loan?.debtorId || 0);
+	const [debtor, setDebtor] = useState<DebtorT | null>(null);
+	const [loan, setLoan] = useState<LoanT | null>(null);
+
+	useEffect(() => {
+		if (id) {
+			findLoan(+id)
+				.then(async (l) => {
+					if (!l) console.warn("loan not found");
+					else {
+						const d = await findDebtor(l.debtorId);
+						if (!d) console.warn("debtor not found. ID -", l.debtorId);
+						setDebtor(d);
+						setLoan(l);
+					}
+				})
+				.catch((e) => console.error(`failed to find loan. ID - ${+id}:`, e));
+		} else console.error("loan id not in route search parameter");
+	}, []);
 
 	if (!loan || !debtor) {
 		return (

@@ -17,7 +17,7 @@ export function formatNumber(value: number, maxSigDigit: number = 3) {
 }
 
 /**
- * Formats a number as money (e.g. ₦2,000.00). 
+ * Formats a number as money (e.g. ₦2,000.00).
  * Note that this function divides the value by 100, so ensure to multiply your input by 100 before passing it to this function.
  *
  * @param value the value to format
@@ -25,11 +25,7 @@ export function formatNumber(value: number, maxSigDigit: number = 3) {
  * @param maxFracDigit maximum number of fraction digits to display (default: 2)
  * @returns the formatted money string (e.g. `₦2,000.00`)
  */
-export function formatMoney<T extends string>(
-	value: number,
-	currency: CurrencyCodeT<T>,
-	maxFracDigit: number = 2
-) {
+export function formatMoney<T extends string>(value: number, currency: CurrencyCodeT<T>, maxFracDigit: number = 2) {
 	return Intl.NumberFormat("en-NG", {
 		style: "currency",
 		currency,
@@ -48,7 +44,7 @@ export function getCurrencySymbol(currencyCode: string) {
 		["usd", "$"],
 		["eur", "€"],
 		["gbp", "£"],
-	])
+	]);
 	const code = currencyCode.toLowerCase();
 	if (symbolMap.has(code)) return symbolMap.get(code)!;
 	return "#";
@@ -60,11 +56,8 @@ export function getCurrencySymbol(currencyCode: string) {
  * @param {Function} func The function to debounce.
  * @param {number} delay The delay in milliseconds before the function is executed.
  */
-export function debounce<F extends (...args: unknown[]) => void>(
-	func: F,
-	delay: number = 100,
-) {
-	let timeoutId: NodeJS.Timeout | number | null = null;
+export function debounce<F extends (...args: unknown[]) => void>(func: F, delay: number = 100) {
+	let timeoutId: any | number | null = null;
 
 	return function (this: ThisParameterType<F>, ...args: Parameters<F>) {
 		if (timeoutId) clearTimeout(timeoutId);
@@ -128,20 +121,20 @@ export function isPhoneValid(phone: string) {
  * @returns The worth of the loan
  */
 export function calcLoanWorth(loan: LoanT): number {
-	const interestAmount = loan.interest * loan.amount
-	let lateFeeAmount = 0
+	const interestAmount = loan.interest * loan.amount;
+	let lateFeeAmount = 0;
 	if (loan.status === "overdue") {
 		const daysOverdue = (new Date().getTime() - loan.dueDate.getTime()) / (1000 * 60 * 60 * 24);
 		if (daysOverdue > 0) {
-			const lateFeeTimes = Math.floor(daysOverdue / loan.lateFeeCycle)
-			lateFeeAmount = lateFeeTimes * loan.lateFeeRate * loan.amount
+			const lateFeeTimes = Math.floor(daysOverdue / loan.lateFeeCycle);
+			lateFeeAmount = lateFeeTimes * loan.lateFeeRate * loan.amount;
 		}
 	} else if (loan.status === "settled" && loan.settledAt && loan.settledAt > loan.dueDate) {
 		const daysOverdue = (loan.settledAt.getTime() - loan.dueDate.getTime()) / (1000 * 60 * 60 * 24);
 		if (daysOverdue > 0) {
-			const lateFeeTimes = Math.floor(daysOverdue / loan.lateFeeCycle)
-			lateFeeAmount = lateFeeTimes * loan.lateFeeRate * loan.amount
+			const lateFeeTimes = Math.floor(daysOverdue / loan.lateFeeCycle);
+			lateFeeAmount = lateFeeTimes * loan.lateFeeRate * loan.amount;
 		}
 	}
-	return loan.amount + interestAmount + lateFeeAmount
+	return loan.amount + interestAmount + lateFeeAmount;
 }

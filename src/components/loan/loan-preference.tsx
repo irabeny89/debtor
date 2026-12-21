@@ -13,16 +13,6 @@ export default function LoanPreference({ loan }: Props) {
       <View style={styles.settingsCard}>
         <View style={styles.settingsRow}>
           <View style={styles.settingLeft}>
-            <View style={[styles.settingIconBox, { backgroundColor: "#EEF2FF" }]}>
-              <Ionicons name="notifications" size={20} color="#4F46E5" />
-            </View>
-            <Text style={styles.settingLabel}>Notifications</Text>
-          </View>
-          <Text style={styles.settingValue}>{loan.notifyOnDue ? "Enabled" : "Disabled"}</Text>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.settingsRow}>
-          <View style={styles.settingLeft}>
             <View style={[styles.settingIconBox, { backgroundColor: "#FDF4FF" }]}>
               <Ionicons name="calendar" size={20} color="#C026D3" />
             </View>

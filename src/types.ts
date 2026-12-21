@@ -63,10 +63,15 @@ export type LoanT = {
 	/** days after which late fee will be calculated again */
 	lateFeeCycle: number
 	status: "overdue" | "granted" | "settled"
-	notifyOnDue: boolean;
 	/** in-app notification id */
-	notifyId?: string;
 	settledAt?: Date;
 	createdAt: Date;
 	updatedAt: Date;
 };
+
+export type SettingT = {
+	id: number
+	notifyDaily: boolean
+	createdAt: string;
+	updatedAt: string;
+}

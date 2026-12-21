@@ -2,8 +2,15 @@ import IonIcons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { DatabaseProvider } from "@/context/database-context";
+import { useEffect } from "react";
+import { setupDefaultDailyNotification } from "@/utils/notify";
 
 export default function RootLayout() {
+	useEffect(() => {
+		setupDefaultDailyNotification()
+			.then(() => console.log("daily notification set"))
+			.catch((e) => console.error("daily notification setup failed: ", e));
+	}, []);
 	return (
 		<DatabaseProvider>
 			<Tabs

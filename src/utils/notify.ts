@@ -76,3 +76,59 @@ export async function cancelLoanNotification(notificationId?: string | null) {
 	if (!notificationId) return;
 	await Notifications.cancelScheduledNotificationAsync(notificationId);
 }
+
+// == Daily notifications
+
+const DAILY_REMINDER_ID = "daily-debtor-reminder";
+
+export async function setupDefaultDailyNotification(hour = 9, minute = 0): Promise<boolean> {
+	const channelId = "daily-reminders";
+	if (Platform.OS === "android") {
+		await Notifications.setNotificationChannelAsync(channelId, {
+			name: "Daily Loan Reminders",
+			importance: Notifications.AndroidImportance.HIGH,
+			vibrationPattern: [0, 250, 250, 250],
+			lightColor: "#10B981",
+		});
+	}
+
+	// 1. Check & request OS permission
+	const isAllowed = (res: Notifications.NotificationPermissionsStatus): boolean => {
+		if (Platform.OS === "ios") {
+			return (
+				res.ios?.status === Notifications.IosAuthorizationStatus.AUTHORIZED ||
+				res.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL
+			);
+		}
+		return (res.android?.importance ?? 0) > Notifications.AndroidImportance.NONE;
+	};
+
+	const existing = await Notifications.getPermissionsAsync();
+	if (!isAllowed(existing)) {
+		const requested = await Notifications.requestPermissionsAsync();
+		if (!isAllowed(requested)) return false;
+	}
+
+	// 2. Schedule the daily reminder (reusing the same identifier prevents duplicates)
+	await Notifications.scheduleNotificationAsync({
+		identifier: DAILY_REMINDER_ID,
+		content: {
+			title: "Debtor Daily Check",
+			body: "Check your debtors and follow up on any overdue loans today.",
+			sound: true,
+		},
+		trigger: {
+			type: Notifications.SchedulableTriggerInputTypes.DAILY,
+			hour,
+			minute,
+			channelId,
+		},
+	});
+
+	return true;
+}
+
+// Optional: Call this if you add a "Daily Reminders" toggle in your app settings
+export async function disableDailyNotification() {
+	await Notifications.cancelScheduledNotificationAsync(DAILY_REMINDER_ID);
+}
