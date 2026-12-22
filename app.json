@@ -45,7 +45,8 @@
         {
           "color": "#10B981"
         }
-      ]
+      ],
+      "./plugins/withCustomAndroidBuild"
     ],
     "experiments": {
       "typedRoutes": true,
