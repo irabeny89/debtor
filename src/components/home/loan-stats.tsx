@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
 		marginBottom: 4,
 	},
 	gridLabel: {
-		fontSize: 11,
+		fontSize: 9,
 		color: "#6B7280",
 		fontWeight: "700",
 		textTransform: "uppercase",

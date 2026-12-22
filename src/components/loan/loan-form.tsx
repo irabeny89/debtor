@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
 		marginRight: 4,
 	},
 	amountInput: {
-		fontSize: 48,
+		fontSize: 46,
 		fontWeight: "800",
 		color: "#FFFFFF",
 		minWidth: 100,
