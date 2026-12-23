@@ -11,6 +11,7 @@
     "Irabor",
     "logcat",
     "prebuild",
+    "Pressable",
     "Schedulable"
   ]
 }
