@@ -1,6 +1,6 @@
 import { useDatabase } from "@/context/database-context";
 import { DebtorT } from "@/types";
-import { updateDebtorInDb } from "@/utils/db";
+import { updateDebtor } from "@/utils/db";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable } from "expo-router/build/views/Pressable";
@@ -16,7 +16,7 @@ export default function ProfileCard({ id, firstName, lastName, status, gender, p
 	const suspension = isSuspended ? "Unsuspend" : "Suspend";
 	const toggleSuspension = async () => {
 		const s = loans.some((l) => l.status !== "settled") ? "Active" : "Inactive";
-		await updateDebtorInDb(id, { status: isSuspended ? s : "Suspended" });
+		await updateDebtor(id, { status: isSuspended ? s : "Suspended" });
 		refetch("debtor");
 	};
 	const handleSuspension = () => {

@@ -1,5 +1,6 @@
 import { useDatabase } from "@/context/database-context";
 import { LoanT } from "@/types";
+import { updateLoan } from "@/utils/db";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React from "react";
@@ -11,11 +12,11 @@ type Props = {
 
 export default function ActionButtons({ loan }: Props) {
 	const isSettled = loan.status === "settled";
-	const { refetch, updateLoan } = useDatabase();
-	const settle = () => {
+	const { refetch } = useDatabase();
+	const settle = async () => {
 		loan.settledAt = new Date();
 		loan.status = "settled";
-		updateLoan(loan.id, loan);
+		await updateLoan(loan.id, loan);
 		refetch("loan");
 		
 	};

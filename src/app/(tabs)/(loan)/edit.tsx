@@ -4,18 +4,19 @@ import useLoan from "@/hooks/use-loan";
 import LoanForm, { LoanFormData } from "@/components/loan/loan-form";
 import { useDatabase } from "@/context/database-context";
 import { Alert } from "react-native";
+import { updateLoan } from "@/utils/db";
 
 export default function EditLoanScreen() {
 	const router = useRouter();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const loanId = Number(id);
 	const loan = useLoan(loanId);
-	const { updateLoan } = useDatabase();
+	const { refetch } = useDatabase();
 
 	const handleSave = async (data: LoanFormData) => {
 		try {
 			if (loan) {
-				updateLoan(loanId, {
+				await updateLoan(loanId, {
 					debtorId: data.selectedDebtor,
 					amount: parseFloat(data.amount) * 100, // assuming cents
 					interest: parseFloat(data.interest) / 100,
@@ -24,6 +25,7 @@ export default function EditLoanScreen() {
 					updatedAt: new Date(),
 				});
 			}
+			refetch("loan")
 			router.back();
 		} catch (e) {
 			console.error("failed to submit loan edit:", e);

@@ -114,7 +114,7 @@ export async function insertDebtor(debtor: Omit<DebtorT, "id" | "createdAt" | "u
 	};
 }
 
-export async function updateDebtorInDb(id: number, debtor: Partial<DebtorT>) {
+export async function updateDebtor(id: number, debtor: Partial<DebtorT>) {
 	const db = await getDbConnection();
 	const now = new Date().toISOString();
 
@@ -136,7 +136,7 @@ export async function updateDebtorInDb(id: number, debtor: Partial<DebtorT>) {
 	await db.runAsync(`UPDATE debtors SET ${fields.join(", ")} WHERE id = ?;`, params);
 }
 
-export async function deleteDebtorFromDb(id: number) {
+export async function deleteDebtor(id: number) {
 	const db = await getDbConnection();
 	// Cascade delete loans for this debtor
 	await db.runAsync("DELETE FROM loans WHERE debtorId = ?;", [id]);
@@ -185,7 +185,7 @@ export async function insertLoan(loan: Omit<LoanT, "id" | "createdAt" | "updated
 	};
 }
 
-export async function updateLoanInDb(id: number, loan: Partial<LoanT>) {
+export async function updateLoan(id: number, loan: Partial<LoanT>) {
 	const db = await getDbConnection();
 	const now = new Date().toISOString();
 

@@ -2,19 +2,20 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import useDebtor from "@/hooks/use-debtor";
 import DebtorForm, { DebtorFormData } from "@/components/debtor/debtor-form";
 import { useDatabase } from "@/context/database-context";
+import { updateDebtor } from "@/utils/db";
 
 export default function EditDebtorScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const debtorId = Number(id);
   const debtor = useDebtor(debtorId);
-  const { updateDebtor } = useDatabase();
+  const { refetch } = useDatabase();
 
-  const handleSave = (data: DebtorFormData) => {
-    if (debtor) {
-      updateDebtor(debtorId, data);
+  const handleSave = async (data: DebtorFormData) => {
+		if (debtor) {
+			await updateDebtor(debtorId, data);
+			refetch()
     }
-
     // Go back to the previous screen
     router.back();
   };
