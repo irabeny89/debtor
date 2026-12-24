@@ -2,6 +2,24 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.2.0](https://github.com/Irabeny89/debtor/compare/5652dcb64cee31341a9069e78cd2651a69f0899c..v0.2.0) - 2026-12-23
+#### 🚀 Features
+- implement suspension on debtor - ([d8be475](https://github.com/Irabeny89/debtor/commit/d8be4759ad157f5cbf700c577762c7618a0f88ef)) - Irabeny
+#### 📝 Documentation
+- update readme and package.json scripts and android build plugin - ([cc0367a](https://github.com/Irabeny89/debtor/commit/cc0367ad1db480bb62942f57636fc866fba49653)) - Irabeny
+#### 📦 Build System
+- add plugins to setup android builds, update scripts and github actions workflow - ([02625dc](https://github.com/Irabeny89/debtor/commit/02625dca9ac4c77c86c72dd810fa78b511092230)) - Irabeny
+#### 👷 Continuous Integration
+- add changelog generation to cocogitto pre-bump hook - ([fdf52ed](https://github.com/Irabeny89/debtor/commit/fdf52eda09f7dd9ae145543fb6b95d812fe8b50b)) - Irabeny
+- add self sign to workflow actions - ([3a44ac2](https://github.com/Irabeny89/debtor/commit/3a44ac2cb039905917b4e2f2bfc12c4f80bf8a7b)) - Irabeny
+- add github release workflow and update release to have v prefixed - ([5652dcb](https://github.com/Irabeny89/debtor/commit/5652dcb64cee31341a9069e78cd2651a69f0899c)) - Irabeny
+#### ♻️ Code Refactoring
+- move all db functions from context to db file - ([1ed0ddf](https://github.com/Irabeny89/debtor/commit/1ed0ddf8051ef820364d3dd307e7f0aef335f78f)) - Irabeny
+#### 🎨 Style & Formatting
+- reduce font of labels in home debtor and loan debtor stats card - ([b450d2a](https://github.com/Irabeny89/debtor/commit/b450d2a25b1dee8ebeb8864b2ef4cbd862eb67de)) - Irabeny
+
+- - -
+
 ## [0.1.0](https://github.com/Irabeny89/debtor/compare/7a5f5d3d697143c369d2e9e15b689ac80dcc3208..0.1.0) - 2026-12-21
 #### 🚀 Features
 - allow only daily notification, use async for db repos and update settings ui - ([bd7a879](https://github.com/Irabeny89/debtor/commit/bd7a879071e47efc662734a18d5337aa1f3e0a7a)) - Irabeny
