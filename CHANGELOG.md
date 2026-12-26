@@ -2,6 +2,16 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.3.0](https://github.com/Irabeny89/debtor/compare/b4716f89cf6dad06ee174710849b25ee98f47f41..v0.3.0) - 2026-12-26
+#### 🚀 Features
+- add debtor profile picture upload - ([5331def](https://github.com/Irabeny89/debtor/commit/5331def31e072eb601b9611a37db2128bd5d7347)) - Irabeny
+#### 🐛 Bug Fixes
+- update assets script to generate notification icon instead of plain white square - ([b27772e](https://github.com/Irabeny89/debtor/commit/b27772eb9a74b8366ff96c523d4b5c7fd6684161)) - Irabeny
+#### 👷 Continuous Integration
+- replace npm with bun in workflow - ([b4716f8](https://github.com/Irabeny89/debtor/commit/b4716f89cf6dad06ee174710849b25ee98f47f41)) - Irabeny
+
+- - -
+
 ## [v0.2.0](https://github.com/Irabeny89/debtor/compare/5652dcb64cee31341a9069e78cd2651a69f0899c..v0.2.0) - 2026-12-23
 #### 🚀 Features
 - implement suspension on debtor - ([d8be475](https://github.com/Irabeny89/debtor/commit/d8be4759ad157f5cbf700c577762c7618a0f88ef)) - Irabeny
