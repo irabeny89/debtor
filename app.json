@@ -46,7 +46,8 @@
 			[
 				"expo-notifications",
 				{
-					"color": "#10B981"
+					"color": "#10B981",
+					"icon": "./assets/images/notification-icon.png"
 				}
 			],
 			"./plugins/withCustomAndroidBuild",

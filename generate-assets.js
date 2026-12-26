@@ -17,6 +17,20 @@ async function removeWhiteBg(inputPath, tolerance = 25) {
 		.toBuffer();
 }
 
+// Converts all non-transparent pixels to pure white (#FFFFFF) while preserving alpha transparency
+async function toWhiteSilhouette(inputSharp) {
+	const { data, info } = await inputSharp.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+
+	for (let i = 0; i < data.length; i += 4) {
+		if (data[i + 3] > 0) {
+			data[i] = 255; // R
+			data[i + 1] = 255; // G
+			data[i + 2] = 255; // B
+		}
+	}
+	return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png();
+}
+
 async function buildAssets() {
 	const transparentBuffer = await removeWhiteBg("logo.png");
 	const cleanMark = sharp(transparentBuffer).trim();
@@ -50,7 +64,16 @@ async function buildAssets() {
 		.resize(512, 512, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
 		.toFile(`${outDir}/splash-icon.png`);
 
-	console.log("Optically centered icons generated in ./assets/images/");
+	// 5. Android Notification Icon (96x96, pure white #FFFFFF silhouette on transparent bg)
+	const resizedNotification = cleanMark
+		.clone()
+		.resize(76, 76, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+		.extend({ top: 10, bottom: 10, left: 10, right: 10, background: { r: 0, g: 0, b: 0, alpha: 0 } });
+
+	const whiteSilhouette = await toWhiteSilhouette(resizedNotification);
+	await whiteSilhouette.toFile(`${outDir}/notification-icon.png`);
+
+	console.log("All icons (including notification-icon.png) generated in ./assets/images/");
 }
 
 buildAssets();
