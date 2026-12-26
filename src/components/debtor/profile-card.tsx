@@ -4,12 +4,13 @@ import { updateDebtor } from "@/utils/db";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable } from "expo-router/build/views/Pressable";
+import { Image } from "expo-image"
 import React from "react";
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 type Props = Omit<DebtorT, "createdAt" | "updatedAt">;
 
-export default function ProfileCard({ id, firstName, lastName, status, gender, phone, workPlace }: Props) {
+export default function ProfileCard({ id, picture, firstName, lastName, status, gender, phone, workPlace }: Props) {
 	const { loans, refetch } = useDatabase();
 	const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`;
 	const isSuspended = status === "Suspended";
@@ -43,7 +44,7 @@ export default function ProfileCard({ id, firstName, lastName, status, gender, p
 			</TouchableOpacity>
 
 			<View style={styles.avatarContainer}>
-				<Text style={styles.avatarText}>{initials}</Text>
+				{picture ? <Image source={{ uri: picture }} style={styles.picture} contentFit="cover" /> : <Text style={styles.avatarText}>{initials}</Text>}
 				<View
 					style={[
 						styles.statusIndicator,
@@ -92,6 +93,13 @@ export default function ProfileCard({ id, firstName, lastName, status, gender, p
 }
 
 const styles = StyleSheet.create({
+	picture: {
+		width: 100,
+		height: 100,
+		borderRadius: 50,
+		borderColor: "#ddd",
+		borderWidth: 2,
+	},
 	profileCard: {
 		backgroundColor: "#FFFFFF",
 		borderRadius: 24,
@@ -117,10 +125,6 @@ const styles = StyleSheet.create({
 		zIndex: 1,
 	},
 	avatarContainer: {
-		width: 80,
-		height: 80,
-		borderRadius: 40,
-		backgroundColor: "#EEF2FF",
 		justifyContent: "center",
 		alignItems: "center",
 		marginBottom: 16,

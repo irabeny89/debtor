@@ -29,7 +29,8 @@ export default function DetailScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
       <ProfileCard
-        id={debtor.id}
+				id={debtor.id}
+        picture={debtor.picture}
         firstName={debtor.firstName}
         lastName={debtor.lastName}
         status={debtor.status}

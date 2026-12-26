@@ -20,6 +20,7 @@ export async function initDb() {
 	await db.execAsync(`
     CREATE TABLE IF NOT EXISTS debtors (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      picture TEXT DEFAULT '',
       firstName TEXT NOT NULL,
       lastName TEXT NOT NULL,
       gender TEXT NOT NULL,
@@ -101,9 +102,9 @@ export async function insertDebtor(debtor: Omit<DebtorT, "id" | "createdAt" | "u
 	const db = await getDbConnection();
 	const now = new Date().toISOString();
 	const result = await db.runAsync(
-		`INSERT INTO debtors (firstName, lastName, gender, phone, workPlace, status, createdAt, updatedAt)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
-		[debtor.firstName, debtor.lastName, debtor.gender, debtor.phone, debtor.workPlace, debtor.status, now, now],
+		`INSERT INTO debtors (picture, firstName, lastName, gender, phone, workPlace, status, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+		[debtor.picture ?? "", debtor.firstName, debtor.lastName, debtor.gender, debtor.phone, debtor.workPlace, debtor.status, now, now],
 	);
 
 	return {
@@ -292,7 +293,7 @@ export async function seedDb() {
 	await restoreDb(mockDebtors, mockLoans);
 }
 
-export async function importDebtorsListInDb(debtors: any[], replace: boolean) {
+export async function importDebtorsListInDb(debtors: DebtorT[], replace: boolean) {
 	const db = await getDbConnection();
 	if (replace) {
 		await db.runAsync("DELETE FROM loans;");
@@ -300,9 +301,10 @@ export async function importDebtorsListInDb(debtors: any[], replace: boolean) {
 	}
 	for (const d of debtors) {
 		await db.runAsync(
-			`INSERT INTO debtors (firstName, lastName, gender, phone, workPlace, status, createdAt, updatedAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
+			`INSERT INTO debtors (picture, firstName, lastName, gender, phone, workPlace, status, createdAt, updatedAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
 			[
+				d.picture ?? "",
 				d.firstName,
 				d.lastName,
 				d.gender,
@@ -316,7 +318,7 @@ export async function importDebtorsListInDb(debtors: any[], replace: boolean) {
 	}
 }
 
-export async function importLoansListInDb(loans: any[], replace: boolean) {
+export async function importLoansListInDb(loans: LoanT[], replace: boolean) {
 	const db = await getDbConnection();
 	if (replace) {
 		await db.runAsync("DELETE FROM loans;");

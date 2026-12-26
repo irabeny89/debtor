@@ -1,9 +1,13 @@
 import { formatDate } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useState, useEffect } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, KeyboardAvoidingView, Platform } from "react-native";
+import React, { useMemo, useState, useEffect, useRef } from "react";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { Paths, File } from "expo-file-system";
+import { Image } from "expo-image";
 
 export type DebtorFormData = {
+	picture?: string;
 	firstName: string;
 	lastName: string;
 	phone: string;
@@ -13,7 +17,7 @@ export type DebtorFormData = {
 
 type DebtorFormProps = {
 	initialValues?: Partial<DebtorFormData>;
-	onSubmit: (data: DebtorFormData) => void;
+	onSubmit: (data: DebtorFormData) => Promise<void>;
 	headerIcon: keyof typeof Ionicons.glyphMap;
 	headerSubtitle: string;
 	submitButtonText: string;
@@ -28,6 +32,8 @@ export default function DebtorForm({
 	submitButtonText,
 	updatedAt,
 }: DebtorFormProps) {
+	const oldPix = useRef("");
+	const [picture, setPicture] = useState(initialValues?.picture || "");
 	const [firstName, setFirstName] = useState(initialValues?.firstName || "");
 	const [lastName, setLastName] = useState(initialValues?.lastName || "");
 	const [phone, setPhone] = useState(initialValues?.phone || "");
@@ -36,6 +42,7 @@ export default function DebtorForm({
 
 	useEffect(() => {
 		if (initialValues) {
+			if (initialValues.picture !== undefined) setPicture(initialValues.picture);
 			if (initialValues.firstName !== undefined) setFirstName(initialValues.firstName);
 			if (initialValues.lastName !== undefined) setLastName(initialValues.lastName);
 			if (initialValues.phone !== undefined) setPhone(initialValues.phone);
@@ -48,9 +55,39 @@ export default function DebtorForm({
 		return firstName && lastName && phone && workPlace && gender;
 	}, [firstName, lastName, phone, workPlace, gender]);
 
-	const handleSave = () => {
+	const handleSave = async () => {
 		if (!hasValidInputs) return;
-		onSubmit({ firstName, lastName, phone, workPlace, gender });
+		let p = "";
+		if (picture) {
+			const ext = picture.split(".").pop() || "jpg";
+			const name = `debtor_${Date.now()}.${ext}`;
+			const i = new File(picture); // temp image reference
+			const f = new File(Paths.document, name); // permanent file path
+			i.copy(f);
+			p = f.uri; //assign file path for future reference
+		}
+		await onSubmit({ picture: p, firstName, lastName, phone, workPlace, gender });
+		// NOTE: STEP 2 - delete old pix from file system
+		if (oldPix.current) new File(oldPix.current).delete();
+	};
+
+	const selectImage = async () => {
+		const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+		if (status !== "granted") {
+			Alert.alert("Permission needed", "Please allow photo library access to choose a profile picture.");
+			return;
+		}
+		const i = await ImagePicker.launchImageLibraryAsync({
+			allowsEditing: true,
+			aspect: [1, 1],
+			quality: 0.7,
+		});
+		if (i.canceled || !i.assets?.length) return;
+
+		const tempUri = i.assets[0].uri;
+		// NOTE: STEP 1 - store old picture for delete on save before assigning another on file system
+		if (picture) oldPix.current = picture;
+		setPicture(tempUri);
 	};
 
 	return (
@@ -61,10 +98,15 @@ export default function DebtorForm({
 		>
 			<ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.contentContainer}>
 				<View style={styles.headerInfo}>
-					<View style={styles.iconCircle}>
-						<Ionicons name={headerIcon} size={32} color="#4F46E5" />
-					</View>
 					<Text style={styles.headerSubtitle}>{headerSubtitle}</Text>
+					<TouchableOpacity onPress={selectImage} style={styles.iconCircle}>
+						{picture ? (
+							<Image source={{ uri: picture }} style={styles.picture} />
+						) : (
+							<Ionicons name={headerIcon} size={32} color="#4F46E5" />
+						)}
+					</TouchableOpacity>
+					<Text>Optional Picture Select</Text>
 				</View>
 
 				<View style={styles.formGroup}>
@@ -173,6 +215,13 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		marginBottom: 32,
 	},
+	picture: {
+		width: 96,
+		height: 96,
+		borderRadius: 48,
+		borderWidth: 2,
+		borderColor: "#ddd",
+	},
 	iconCircle: {
 		width: 64,
 		height: 64,
@@ -180,7 +229,7 @@ const styles = StyleSheet.create({
 		backgroundColor: "#EEF2FF",
 		justifyContent: "center",
 		alignItems: "center",
-		marginBottom: 16,
+		marginVertical: 16,
 	},
 	headerSubtitle: {
 		fontSize: 15,

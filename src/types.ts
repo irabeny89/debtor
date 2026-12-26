@@ -37,6 +37,7 @@ export type CurrencyCodeT<T extends string> =
 
 export type DebtorT = {
 	id: number;
+	picture?: string | null;
 	firstName: string;
 	lastName: string;
 	gender: "m" | "f"
